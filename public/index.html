@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Candlelit Survival — Horror Multiplayer</title>
+  <meta name="description" content="2D top-down horror survival: collect candles, light the altar, escape the ghost.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Special+Elite&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ═══════════════ PHASER CANVAS ═══════════════ -->
+<div id="game-container"></div>
+
+<!-- ═══════════════ LOBBY ═══════════════ -->
+<div id="overlay-lobby" class="overlay active">
+  <div class="glass-panel lobby-panel">
+    <h1 class="title-horror">☠ Candlelit Survival</h1>
+    <p class="subtitle">Gather candles · Light the Altar · Escape the Ghost</p>
+
+    <div class="form-group">
+      <label for="player-name">Your Name</label>
+      <input id="player-name" type="text" placeholder="Enter survivor name…" maxlength="16" autocomplete="off">
+    </div>
+
+    <button id="btn-create" class="btn btn-amber">🕯 Create Room</button>
+
+    <div class="divider">── or join a room ──</div>
+
+    <div class="join-row">
+      <input id="room-code-input" type="text" placeholder="ROOM CODE" maxlength="6"
+             style="text-transform:uppercase;letter-spacing:4px;text-align:center;">
+      <button id="btn-join" class="btn btn-outline">Join</button>
+    </div>
+
+    <div id="lobby-error" class="error-msg"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ ROOM WAITING ═══════════════ -->
+<div id="overlay-room" class="overlay">
+  <div class="glass-panel room-panel">
+    <div class="room-code-row">
+      <span class="label-small">ROOM CODE</span>
+      <span id="display-code" class="code-badge">------</span>
+      <button id="btn-copy" class="btn-icon" title="Copy">📋</button>
+    </div>
+
+    <div id="player-list" class="player-list"></div>
+
+    <div class="room-actions">
+      <button id="btn-ghost" class="btn btn-ghost-role">👻 Take Ghost Role</button>
+      <button id="btn-start" class="btn btn-danger" style="display:none">⚡ Start Game</button>
+    </div>
+
+    <div class="controls-hint">
+      <p>⬆⬇⬅➡ / WASD — move &nbsp;|&nbsp; <kbd>Shift</kbd> — sprint &nbsp;|&nbsp; <kbd>F</kbd> — flashlight &nbsp;|&nbsp; <kbd>E</kbd> — interact / thaw</p>
+      <p>🕯 Collect <strong>3 candles</strong> → deposit at Altar → escape through the Gate (right wall)</p>
+      <p>👻 Ghost <strong>freezes</strong> you on contact — teammate must hold <kbd>E</kbd> for 3 s to thaw</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ HUD ═══════════════ -->
+<div id="hud" class="hidden">
+
+  <!-- top-left: battery + carry -->
+  <div class="hud-panel hud-tl">
+    <div class="hud-row">
+      <span class="hud-icon">🔋</span>
+      <div class="battery-wrap">
+        <div id="battery-fill" class="battery-fill" style="width:100%"></div>
+      </div>
+      <span id="battery-val" class="hud-val">100%</span>
+    </div>
+    <div class="hud-row">
+      <span class="hud-icon">🕯</span>
+      <span id="carry-status" class="hud-val">—</span>
+    </div>
+  </div>
+
+  <!-- top-center: altar candle slots -->
+  <div class="hud-panel hud-tc">
+    <div id="candle-slots" class="candle-slots">
+      <span class="cslot" id="cs0">○</span>
+      <span class="cslot" id="cs1">○</span>
+      <span class="cslot" id="cs2">○</span>
+    </div>
+    <div class="altar-label">ALTAR</div>
+  </div>
+
+  <!-- top-right: player list -->
+  <div class="hud-panel hud-tr" id="player-status-list"></div>
+
+  <!-- bottom: log -->
+  <div id="event-log" class="event-log"></div>
+
+  <!-- context hint -->
+  <div id="ctx-hint" class="ctx-hint hidden"></div>
+
+  <!-- gate banner -->
+  <div id="gate-banner" class="gate-banner hidden">🚪 GATE IS OPEN — ESCAPE NOW! 🚪</div>
+
+  <!-- freeze overlay -->
+  <div id="freeze-overlay" class="freeze-overlay hidden">
+    <div class="freeze-title">❄ FROZEN ❄</div>
+    <div class="freeze-sub">A teammate must hold E near you to thaw</div>
+    <div id="thaw-bar-wrap" class="thaw-bar-wrap hidden">
+      <div id="thaw-bar" class="thaw-bar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ RESULT ═══════════════ -->
+<div id="overlay-result" class="overlay">
+  <div class="glass-panel result-panel">
+    <div id="result-icon" class="result-icon">💀</div>
+    <h2 id="result-title" class="title-horror">Game Over</h2>
+    <p id="result-sub" class="subtitle"></p>
+    <button id="btn-again" class="btn btn-amber">Play Again</button>
+  </div>
+</div>
+
+<!-- ═══════════════ SCRIPTS ═══════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="js/socketHandler.js"></script>
+<script src="js/raycast.js"></script>
+<script src="js/player.js"></script>
+<script src="js/ghost.js"></script>
+<script src="js/altar.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
